@@ -486,6 +486,7 @@
                     .from("almacen_productos")
                     .select(columnasProducto())
                     .order("nombre", { ascending: true })
+                    .order("id", { ascending: true }) /* desempate: varias tallas/colores comparten nombre */
                     .range(desde, desde + TAMANO_PAGINA - 1);
 
                 if (respuesta.error && fotosActivas && faltaColumnaFoto(respuesta.error)) {
@@ -494,6 +495,7 @@
                         .from("almacen_productos")
                         .select(columnasProducto())
                         .order("nombre", { ascending: true })
+                        .order("id", { ascending: true })
                         .range(desde, desde + TAMANO_PAGINA - 1);
                 }
 
@@ -636,6 +638,7 @@
                 .from("almacen_movimientos")
                 .select("id, producto_id, venta_id, tipo, cantidad, stock_anterior, stock_nuevo, nota, creado_en")
                 .order("creado_en", { ascending: false })
+                .order("id", { ascending: false }) /* desempate: una venta crea varios movimientos con el mismo creado_en */
                 .range(desde, desde + limite - 1);
 
             if (productoId) consulta = consulta.eq("producto_id", productoId);
