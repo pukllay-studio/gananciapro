@@ -262,7 +262,7 @@
             ? items.reduce((k, it, i) => (it.fecha <= hoy ? i : k), 0)
             : items.length - 1;
         const W = Math.max(280, ancho), H = ancho < 420 ? 240 : 280;
-        const der = 10, arr = 20, aba = 30;
+        const der = 10, arr = 38, aba = 30;
         svg.setAttribute("viewBox", "0 0 " + W + " " + H);
         svg.setAttribute("aria-label", acumulado ? "Gráfico de la ganancia acumulada" : "Gráfico de ingresos y gastos por día");
         leyendaGrafico();
@@ -270,7 +270,21 @@
 
         const hayDatos = items.some((it) => it.ing || it.gas);
         const valores = acumulado ? items.map((it) => it.acum) : items.flatMap((it) => [it.ing, it.gas]);
-        const { lo, hi, paso } = escala(Math.min(0, ...valores), Math.max(0, ...valores));
+        /* Corte de escala: si un monto es más de 6 veces el siguiente, se recorta para que los demás se vean.
+           El valor real queda en la etiqueta, en la tabla y en el detalle al tocar. */
+        let tope = null;
+        if (!acumulado) {
+            const pos = valores.filter((v) => v > 0).sort((a, b) => b - a);
+            if (pos.length >= 2 && pos[0] > pos[1] * 6) tope = pos[1];
+        }
+        const { lo, hi, paso } = escala(Math.min(0, ...valores), Math.max(0, tope !== null ? tope * 1.1 : Math.max(0, ...valores)));
+        if (tope !== null) {
+            svg.setAttribute("aria-label", "Gráfico de ingresos y gastos por día, con la escala cortada para ver los montos pequeños");
+            const nota = document.createElement("span");
+            nota.className = "ley-item ley-corte";
+            nota.textContent = "Escala cortada: la barra con zigzag es mayor que lo mostrado";
+            $("grafLeyenda").appendChild(nota);
+        }
         const etiquetas = [];
         for (let v = lo; v <= hi + paso / 2; v += paso) etiquetas.push(monedaCorta(v, codigo));
         const izq = Math.ceil(Math.max(...etiquetas.map((t) => t.length)) * 9.6) + 20;
@@ -306,8 +320,8 @@
         const cada = Math.max(1, Math.ceil(54 / banda));
         const fechaCorta = (d) => d.toLocaleDateString(localeActual(), { day: "numeric", month: "short" });
         items.forEach((it, i) => {
-            if (i % cada !== 0 && i !== n - 1) return;
-            if (i !== 0 && i % cada !== 0 && (n - 1 - Math.floor((n - 1) / cada) * cada) < cada / 2) return;
+            /* Solo cada "cada" días: la última fecha se omite si quedaría pegada a la anterior (se pisaban "28 nov." y "30 nov.") */
+            if (i % cada !== 0) return;
             const t = el("text", { x: xc(i), y: H - 9, "text-anchor": "middle" });
             t.textContent = it.etiqueta || fechaCorta(it.fecha);
             svg.appendChild(t);
@@ -317,19 +331,26 @@
         svg.appendChild(banda_hover);
 
         if (!hayDatos) {
+            if (!acumulado && n <= 31) items.forEach((it, i) => svg.appendChild(el("circle", { class: "punto-base", cx: xc(i), cy: y(0), r: 2.6 })));
             const t = el("text", { class: "grafico-vacio", x: (izq + W - der) / 2, y: (arr + H - aba) / 2, "text-anchor": "middle" });
             t.textContent = "Sin datos este mes.";
             svg.appendChild(t);
         } else if (!acumulado) {
             const bw = Math.max(3, Math.min(22, banda * 0.36));
             const base = y(0);
-            let mayor = -1;
-            items.forEach((it, i) => { if (it.ing > 0 && (mayor < 0 || it.ing > items[mayor].ing)) mayor = i; });
+            const yb = (v) => y(tope !== null ? Math.min(v, hi) : v);
+            // Puntos en la línea base: cada día se ve, aunque no tenga movimiento
+            if (n <= 31) items.forEach((it, i) => svg.appendChild(el("circle", { class: "punto-base", cx: xc(i), cy: base, r: 2.6 })));
+            let mayorI = -1, mayorG = -1;
+            items.forEach((it, i) => {
+                if (it.ing > 0 && (mayorI < 0 || it.ing > items[mayorI].ing)) mayorI = i;
+                if (it.gas > 0 && (mayorG < 0 || it.gas > items[mayorG].gas)) mayorG = i;
+            });
             items.forEach((it, i) => {
                 const cx = xc(i);
                 const grupo = el("g", { class: "barra-grupo" + (reducido ? "" : " crece"), style: "--i:" + Math.min(i, 30) });
-                const dI = barraPath(cx - bw - 1, y(it.ing), bw, base);
-                const dG = barraPath(cx + 1, y(it.gas), bw, base);
+                const dI = barraPath(cx - bw - 1, yb(it.ing), bw, base);
+                const dG = barraPath(cx + 1, yb(it.gas), bw, base);
                 if (dI) grupo.appendChild(el("path", { class: "barra barra-ing", fill: "url(#barIng)", d: dI }));
                 if (dG) {
                     grupo.appendChild(el("path", { class: "barra barra-gas", fill: "url(#barGas)", d: dG }));
@@ -337,10 +358,39 @@
                 }
                 svg.appendChild(grupo);
             });
-            if (mayor >= 0 && n <= 31) {
-                const t = el("text", { class: "etiqueta-max", x: xc(mayor) - bw / 2 - 1, y: y(items[mayor].ing) - 6, "text-anchor": "middle" });
-                t.textContent = monedaCorta(items[mayor].ing, codigo);
-                svg.appendChild(t);
+            // Marca de corte en las barras recortadas
+            if (tope !== null) {
+                const marca = (xb, valor) => {
+                    if (valor <= hi) return;
+                    const yy = y(hi) + 14;
+                    const d = "M" + (xb - 3) + " " + (yy + 3) + "L" + (xb + bw * 0.33) + " " + (yy - 3) + "L" + (xb + bw * 0.66) + " " + (yy + 3) + "L" + (xb + bw + 3) + " " + (yy - 3);
+                    svg.appendChild(el("path", { class: "corte-fondo", d }));
+                    svg.appendChild(el("path", { class: "corte", d }));
+                };
+                items.forEach((it, i) => { marca(xc(i) - bw - 1, it.ing); marca(xc(i) + 1, it.gas); });
+            }
+            // Etiqueta con el valor real sobre la barra mayor de cada serie, con un punto en la punta
+            if (n <= 31) {
+                const pildora = (cx, yTop, texto, clase, lado) => {
+                    const w = Math.round(texto.length * 9 + 20), h = 24;
+                    let x = lado === "izq" ? cx - w + 6 : lado === "der" ? cx - 6 : cx - w / 2;
+                    x = Math.max(izq, Math.min(W - der - w, x));
+                    const yy = Math.max(2, yTop - h - 9);
+                    const g = el("g", { class: "pildora " + clase });
+                    g.appendChild(el("rect", { x, y: yy, width: w, height: h, rx: 12 }));
+                    const t = el("text", { x: x + w / 2, y: yy + 17, "text-anchor": "middle" });
+                    t.textContent = texto;
+                    g.appendChild(t);
+                    svg.appendChild(g);
+                };
+                const marcar = (i, valor, cx, clase, lado) => {
+                    const yTop = yb(valor);
+                    svg.appendChild(el("circle", { class: "punto-barra " + clase, cx, cy: yTop, r: 4 }));
+                    pildora(cx, yTop, monedaCorta(valor, codigo), clase, lado);
+                };
+                const juntas = mayorI >= 0 && mayorI === mayorG;
+                if (mayorI >= 0) marcar(mayorI, items[mayorI].ing, xc(mayorI) - bw / 2 - 1, "pildora-ing", juntas ? "izq" : "centro");
+                if (mayorG >= 0) marcar(mayorG, items[mayorG].gas, xc(mayorG) + bw / 2 + 1, "pildora-gas", juntas ? "der" : "centro");
             }
         } else {
             const pts = items.slice(0, ultimo + 1).map((it, i) => [xc(i), y(it.acum)]);
