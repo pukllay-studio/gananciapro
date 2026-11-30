@@ -1,0 +1,174 @@
+/* Panel (tablero) estilo neón oscuro. Solo afecta a #tablero; el resto de la app no cambia. */
+body:not([data-sesion="no"]) #tablero {
+    --pn-fondo: #060c0a;
+    --pn-tarjeta: #0b1411;
+    --pn-borde: rgba(255, 255, 255, 0.08);
+    --pn-texto: #eafaf1;
+    --pn-suave: #8fa89e;
+    --pn-verde: #22e07a;
+    --pn-rojo: #ff3d5e;
+    --pn-azul: #3b82ff;
+    --pn-morado: #a46bff;
+    background: radial-gradient(120% 80% at 10% 0%, #0d2219 0%, var(--pn-fondo) 55%) !important;
+    color: var(--pn-texto) !important;
+    border-radius: 24px;
+    padding: clamp(16px, 2.5vw, 28px) !important;
+    border: 1px solid var(--pn-borde);
+    color-scheme: dark;
+}
+body:not([data-sesion="no"]) #tablero h1,
+body:not([data-sesion="no"]) #tablero h3 { color: var(--pn-texto) !important; }
+body:not([data-sesion="no"]) #tablero .nota,
+body:not([data-sesion="no"]) #tablero .tablero-filtros label { color: var(--pn-suave) !important; }
+body:not([data-sesion="no"]) #tablero .tablero-filtros input,
+body:not([data-sesion="no"]) #tablero .tablero-filtros select {
+    background: var(--pn-tarjeta) !important; color: var(--pn-texto) !important;
+    border: 1px solid var(--pn-borde) !important; border-radius: 12px !important;
+}
+
+/* ---------- Tarjetas KPI con brillo ---------- */
+body:not([data-sesion="no"]) #tablero .kpis { gap: 16px; }
+body:not([data-sesion="no"]) #tablero .kpi {
+    position: relative; overflow: hidden; isolation: isolate;
+    border-radius: 20px !important; padding: 18px 18px 16px 76px !important; min-height: 108px;
+    border: 1px solid var(--kc-borde) !important;
+    background: linear-gradient(135deg, var(--kc-1) 0%, var(--kc-2) 100%) !important;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2), 0 10px 30px -12px var(--kc-brillo) !important; /* taste-skill-ignore */
+}
+body:not([data-sesion="no"]) #tablero .kpi-ing { --kc-1: #0f5a2f; --kc-2: #08251a; --kc-borde: rgba(34, 224, 122, 0.55); --kc-brillo: rgba(34, 224, 122, 0.55); --kc-color: var(--pn-verde); }
+body:not([data-sesion="no"]) #tablero .kpi-gas { --kc-1: #5c1222; --kc-2: #250911; --kc-borde: rgba(255, 61, 94, 0.55); --kc-brillo: rgba(255, 61, 94, 0.5); --kc-color: var(--pn-rojo); }
+body:not([data-sesion="no"]) #tablero .kpi-gan { --kc-1: #123a7a; --kc-2: #0a1733; --kc-borde: rgba(59, 130, 255, 0.6); --kc-brillo: rgba(59, 130, 255, 0.5); --kc-color: var(--pn-azul); }
+body:not([data-sesion="no"]) #tablero .kpi-ops { --kc-1: #3a1a6e; --kc-2: #160b2c; --kc-borde: rgba(164, 107, 255, 0.55); --kc-brillo: rgba(164, 107, 255, 0.45); --kc-color: var(--pn-morado); }
+
+/* Barras decorativas que suben, abajo a la derecha */
+body:not([data-sesion="no"]) #tablero .kpi::after {
+    content: ""; position: absolute; right: 14px; bottom: 12px; width: 52px; height: 48px; z-index: -1; opacity: 0.55;
+    background:
+        linear-gradient(var(--kc-color), var(--kc-color)) 0 100% / 12px 40% no-repeat,
+        linear-gradient(var(--kc-color), var(--kc-color)) 20px 100% / 12px 70% no-repeat,
+        linear-gradient(var(--kc-color), var(--kc-color)) 40px 100% / 12px 100% no-repeat;
+    -webkit-mask: linear-gradient(to top, #000 30%, transparent);
+            mask: linear-gradient(to top, #000 30%, transparent);
+}
+body:not([data-sesion="no"]) #tablero .kpi-ico {
+    display: grid !important; place-items: center; position: absolute; left: 16px; top: 50%; translate: 0 -50%;
+    width: 46px; height: 46px; border-radius: 50%;
+    background: var(--kc-color) !important; color: #04110a !important;
+    box-shadow: 0 0 18px var(--kc-brillo); /* taste-skill-ignore */
+}
+body:not([data-sesion="no"]) #tablero .kpi-ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; }
+body:not([data-sesion="no"]) #tablero .kpi-gas .kpi-ico,
+body:not([data-sesion="no"]) #tablero .kpi-gan .kpi-ico,
+body:not([data-sesion="no"]) #tablero .kpi-ops .kpi-ico { color: #fff !important; }
+body:not([data-sesion="no"]) #tablero .kpi-anillo { display: none; }
+body:not([data-sesion="no"]) #tablero .kpi-etiqueta { color: rgba(255, 255, 255, 0.85) !important; font-weight: 600; font-size: 0.9rem; margin: 0; }
+body:not([data-sesion="no"]) #tablero .kpi-valor { color: #fff !important; font-weight: 800; font-size: clamp(1.35rem, 2.4vw, 1.75rem); margin: 2px 0; font-variant-numeric: lining-nums proportional-nums !important; }
+body:not([data-sesion="no"]) #tablero .kpi-delta { color: rgba(255, 255, 255, 0.72) !important; font-size: 0.8rem; margin: 0; }
+
+/* ---------- Tarjetas de gráficos y listas ---------- */
+body:not([data-sesion="no"]) #tablero .tablero-tarjeta {
+    background: linear-gradient(180deg, #0d1814 0%, var(--pn-tarjeta) 100%) !important;
+    border: 1px solid var(--pn-borde) !important; border-radius: 20px !important; color: var(--pn-texto) !important;
+}
+
+/* Botones tipo píldora */
+body:not([data-sesion="no"]) #tablero .segmento {
+    background: #070f0c !important; border: 1px solid var(--pn-borde); border-radius: 999px; padding: 3px; gap: 2px;
+}
+body:not([data-sesion="no"]) #tablero .seg-btn { color: var(--pn-suave) !important; border-radius: 999px !important; font-weight: 600; }
+body:not([data-sesion="no"]) #tablero .seg-btn:hover { color: var(--pn-texto) !important; }
+body:not([data-sesion="no"]) #tablero .seg-btn[aria-pressed="true"] {
+    background: var(--pn-verde) !important; color: #04110a !important;
+    box-shadow: 0 0 14px rgba(34, 224, 122, 0.45) !important; /* taste-skill-ignore */
+}
+body:not([data-sesion="no"]) #tablero .graf-tabla summary {
+    display: inline-block; cursor: pointer; color: var(--pn-texto); border: 1px solid var(--pn-borde);
+    border-radius: 10px; padding: 4px 12px; font-size: 0.85rem; background: #070f0c;
+}
+body:not([data-sesion="no"]) #tablero .graf-tabla table { color: var(--pn-texto); }
+body:not([data-sesion="no"]) #tablero .leyenda,
+body:not([data-sesion="no"]) #tablero .leyenda * { color: var(--pn-suave) !important; }
+
+/* Gráfico neón */
+body:not([data-sesion="no"]) #tablero .grafico text { fill: var(--pn-suave) !important; font-weight: 600; }
+body:not([data-sesion="no"]) #tablero .grafico .eje { stroke: rgba(255, 255, 255, 0.07) !important; }
+body:not([data-sesion="no"]) #tablero .grafico .eje-cero { stroke: rgba(255, 255, 255, 0.22) !important; }
+body:not([data-sesion="no"]) #tablero .parada-ing { stop-color: var(--pn-verde) !important; }
+body:not([data-sesion="no"]) #tablero .parada-gas { stop-color: var(--pn-rojo) !important; }
+body:not([data-sesion="no"]) #tablero .parada-gan { stop-color: var(--pn-verde) !important; }
+body:not([data-sesion="no"]) #tablero .barra-ing { filter: drop-shadow(0 0 6px rgba(34, 224, 122, 0.75)); }
+body:not([data-sesion="no"]) #tablero .barra-gas { filter: drop-shadow(0 0 6px rgba(255, 61, 94, 0.7)); }
+body:not([data-sesion="no"]) #tablero .raya { fill: rgba(0, 0, 0, 0.35) !important; }
+body:not([data-sesion="no"]) #tablero .grafico .etiqueta-max { fill: var(--pn-verde) !important; font-weight: 800; }
+body:not([data-sesion="no"]) #tablero .linea-gan { stroke: var(--pn-verde) !important; filter: drop-shadow(0 0 6px rgba(34, 224, 122, 0.7)); }
+body:not([data-sesion="no"]) #tablero .punto-final { fill: var(--pn-verde) !important; }
+body:not([data-sesion="no"]) #tablero .banda-hover { fill: rgba(255, 255, 255, 0.05) !important; }
+body:not([data-sesion="no"]) #tablero .graf-tip {
+    background: #0f1c17 !important; color: var(--pn-texto) !important; border: 1px solid rgba(34, 224, 122, 0.4) !important;
+}
+
+/* Mayores gastos / ingresos con ícono y barras de color */
+body:not([data-sesion="no"]) #tablero .tablero-tarjeta:has(#topGastos) h3,
+body:not([data-sesion="no"]) #tablero .tablero-tarjeta:has(#topIngresos) h3 { display: flex; align-items: center; gap: 10px; }
+body:not([data-sesion="no"]) #tablero .tablero-tarjeta:has(#topGastos) h3::before,
+body:not([data-sesion="no"]) #tablero .tablero-tarjeta:has(#topIngresos) h3::before {
+    content: ""; width: 26px; height: 26px; border-radius: 50%; flex: none;
+    background: var(--pn-rojo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M12 5v14M6 13l6 6 6-6'/%3E%3C/svg%3E") center / 15px no-repeat;
+    box-shadow: 0 0 12px rgba(255, 61, 94, 0.55); /* taste-skill-ignore */
+}
+body:not([data-sesion="no"]) #tablero .tablero-tarjeta:has(#topIngresos) h3::before {
+    background-color: var(--pn-verde);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2304110a' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M12 19V5M6 11l6-6 6 6'/%3E%3C/svg%3E");
+    box-shadow: 0 0 12px rgba(34, 224, 122, 0.55);
+}
+body:not([data-sesion="no"]) #tablero .barras .fila { color: var(--pn-texto); }
+body:not([data-sesion="no"]) #tablero .barras .fila span:last-child { font-weight: 700; font-variant-numeric: lining-nums proportional-nums !important; }
+body:not([data-sesion="no"]) #tablero .barras .pista { background: rgba(255, 255, 255, 0.07) !important; border-radius: 999px; height: 8px; }
+body:not([data-sesion="no"]) #tablero .barras .relleno {
+    border-radius: 999px; background: linear-gradient(90deg, #8a1730, var(--pn-rojo)) !important;
+    box-shadow: 0 0 10px rgba(255, 61, 94, 0.55) !important; /* taste-skill-ignore */
+}
+body:not([data-sesion="no"]) #tablero #topIngresos .relleno,
+body:not([data-sesion="no"]) #tablero #masVendidos .relleno {
+    background: linear-gradient(90deg, #0f7a3e, var(--pn-verde)) !important; box-shadow: 0 0 10px rgba(34, 224, 122, 0.55) !important;
+}
+body:not([data-sesion="no"]) #tablero #topCategorias .relleno {
+    background: linear-gradient(90deg, #1d4fb3, var(--pn-azul)) !important; box-shadow: 0 0 10px rgba(59, 130, 255, 0.5) !important;
+}
+body:not([data-sesion="no"]) #tablero .barras .vacio,
+body:not([data-sesion="no"]) #tablero .resumen-lista { color: var(--pn-suave) !important; }
+body:not([data-sesion="no"]) #tablero .resumen-lista dd { color: var(--pn-texto) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+    body:not([data-sesion="no"]) #tablero .barra-ing,
+    body:not([data-sesion="no"]) #tablero .barra-gas { filter: none; }
+}
+@media (max-width: 560px) {
+    body:not([data-sesion="no"]) #tablero { border-radius: 18px; }
+    body:not([data-sesion="no"]) #tablero .kpi { padding-left: 70px !important; min-height: 96px; }
+    body:not([data-sesion="no"]) #tablero .kpi-ico { width: 40px; height: 40px; left: 14px; }
+}
+
+/* Números en una sola línea y con la letra normal del panel */
+body:not([data-sesion="no"]) #tablero .kpi-valor,
+body:not([data-sesion="no"]) #tablero .kpi-delta,
+body:not([data-sesion="no"]) #tablero .barras .fila span {
+    font-family: inherit !important; letter-spacing: 0 !important;
+}
+body:not([data-sesion="no"]) #tablero .kpi-valor { white-space: nowrap; font-size: clamp(1.2rem, 1.9vw, 1.6rem) !important; line-height: 1.15 !important; }
+body:not([data-sesion="no"]) #tablero .barras .fila span:last-child { color: var(--pn-texto) !important; }
+body:not([data-sesion="no"]) #tablero .kpi-valor,
+body:not([data-sesion="no"]) #tablero .kpi-delta,
+body:not([data-sesion="no"]) #tablero .barras .fila span { font-variant-numeric: lining-nums proportional-nums !important; }
+body:not([data-sesion="no"]) #tablero .kpi-delta { padding-right: 56px; }
+body:not([data-sesion="no"]) #tablero .kpis { margin-bottom: 18px !important; }
+body:not([data-sesion="no"]) #tablero .seg-btn { white-space: nowrap; }
+@media (max-width: 560px) {
+    body:not([data-sesion="no"]) #tablero .graf-controles { width: 100%; }
+    body:not([data-sesion="no"]) #tablero .segmento { display: flex; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+    body:not([data-sesion="no"]) #tablero .seg-btn { padding: 6px 12px !important; font-size: 0.85rem !important; min-height: 36px; }
+}
+@media (max-width: 560px) {
+    body:not([data-sesion="no"]) #tablero .segmento[data-grupo], body:not([data-sesion="no"]) #tablero .segmento { display: grid !important; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; overflow: visible; }
+    body:not([data-sesion="no"]) #tablero .seg-btn { padding: 6px 4px !important; font-size: 0.8rem !important; text-align: center; }
+}
