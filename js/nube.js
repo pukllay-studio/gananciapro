@@ -651,13 +651,10 @@
             const usuario = sesion.session && sesion.session.user && sesion.session.user.id;
 
             // No se elimina una cuenta que todavía paga una suscripción (sql/09 lo vuelve a comprobar)
-            try {
-                const { data: sus } = await cliente.from("suscripciones").select("estado").maybeSingle();
-                if (sus && sus.estado === "activa") {
-                    throw new Error("Tienes una suscripción activa. Cancélala primero en «Gestionar suscripción» y luego elimina tu cuenta.");
-                }
-            } catch (e) {
-                if (/suscripci/i.test(e.message || "")) throw e;
+            // Si no se puede comprobar, se detiene aquí: las fotos que se borran abajo no se recuperan
+            const { data: sus } = comprobar(await cliente.from("suscripciones").select("estado").maybeSingle());
+            if (sus && sus.estado === "activa") {
+                throw new Error("Tienes una suscripción activa. Cancélala primero en «Gestionar suscripción» y luego elimina tu cuenta.");
             }
 
             // Las fotos están en el almacenamiento y no se borran solas con la cuenta
