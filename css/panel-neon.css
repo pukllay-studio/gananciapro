@@ -172,3 +172,9 @@ body:not([data-sesion="no"]) #tablero .seg-btn { white-space: nowrap; }
     body:not([data-sesion="no"]) #tablero .segmento[data-grupo], body:not([data-sesion="no"]) #tablero .segmento { display: grid !important; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; overflow: visible; }
     body:not([data-sesion="no"]) #tablero .seg-btn { padding: 6px 4px !important; font-size: 0.8rem !important; text-align: center; }
 }
+/* Ganancia acumulada: verde sobre cero, rojo bajo cero */
+body:not([data-sesion="no"]) #tablero .parada-pos { stop-color: var(--pn-verde) !important; }
+body:not([data-sesion="no"]) #tablero .parada-neg { stop-color: var(--pn-rojo) !important; }
+body:not([data-sesion="no"]) #tablero .grafico .linea-gan { stroke: url(#signoGan) !important; filter: none; }
+body:not([data-sesion="no"]) #tablero .punto-final.neg { fill: var(--pn-rojo) !important; }
+body:not([data-sesion="no"]) #tablero .grafico .etiqueta-max.neg { fill: var(--pn-rojo) !important; }

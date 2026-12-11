@@ -346,11 +346,22 @@
             const pts = items.slice(0, ultimo + 1).map((it, i) => [xc(i), y(it.acum)]);
             const trazo = pts.map((q, i) => (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1)).join("");
             const cero = y(0);
-            svg.appendChild(el("path", { class: "area-gan", fill: "url(#areaGan)", d: trazo + "L" + pts[pts.length - 1][0] + " " + cero + "L" + pts[0][0] + " " + cero + "Z" }));
-            svg.appendChild(el("path", { class: "linea linea-gan" + (reducido ? "" : " dibuja"), d: trazo, pathLength: "1" }));
+            /* Verde sobre cero (ganancia) y rojo bajo cero (pérdida): corte exacto en la línea 0 */
+            const corte = Math.min(100, Math.max(0, ((cero - arr) / (H - arr - aba)) * 100)).toFixed(2) + "%";
+            for (const [id, opa] of [["signoGan", "1"], ["signoArea", "0.16"]]) {
+                const g = el("linearGradient", { id, gradientUnits: "userSpaceOnUse", x1: 0, y1: arr, x2: 0, y2: H - aba });
+                g.appendChild(el("stop", { offset: "0%", class: "parada-pos", "stop-opacity": opa }));
+                g.appendChild(el("stop", { offset: corte, class: "parada-pos", "stop-opacity": opa }));
+                g.appendChild(el("stop", { offset: corte, class: "parada-neg", "stop-opacity": opa }));
+                g.appendChild(el("stop", { offset: "100%", class: "parada-neg", "stop-opacity": opa }));
+                defs.appendChild(g);
+            }
+            const negativo = items[ultimo].acum < 0 ? " neg" : "";
+            svg.appendChild(el("path", { class: "area-gan", fill: "url(#signoArea)", d: trazo + "L" + pts[pts.length - 1][0] + " " + cero + "L" + pts[0][0] + " " + cero + "Z" }));
+            svg.appendChild(el("path", { class: "linea linea-gan" + (reducido ? "" : " dibuja"), stroke: "url(#signoGan)", d: trazo, pathLength: "1" }));
             const ult = pts[pts.length - 1];
-            svg.appendChild(el("circle", { class: "punto-final", cx: ult[0], cy: ult[1], r: 5 }));
-            const t = el("text", { class: "etiqueta-max", x: Math.min(ult[0], W - der - 24), y: ult[1] - 12, "text-anchor": "middle" });
+            svg.appendChild(el("circle", { class: "punto-final" + negativo, cx: ult[0], cy: ult[1], r: 5 }));
+            const t = el("text", { class: "etiqueta-max" + negativo, x: Math.min(ult[0], W - der - 24), y: ult[1] - 12, "text-anchor": "middle" });
             t.textContent = monedaCorta(items[pts.length - 1].acum, codigo);
             svg.appendChild(t);
         }
