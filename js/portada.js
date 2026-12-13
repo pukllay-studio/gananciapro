@@ -99,11 +99,11 @@
         cambiar();
     }
 
-    /* ---------- Precio: dos planes, una sola cifra ---------- */
+    /* ---------- Precio: Gratis y Mensual, una sola cifra ---------- */
     const botonesPlan = document.querySelectorAll(".lp-plan");
     if (botonesPlan.length) {
         const datos = {
-            prueba: { cifra: "0 USD", periodo: "14 días", texto: "Usa todo sin tarjeta. Al terminar puedes seguir viendo y descargando tus datos; para seguir registrando te suscribes.", boton: "Empezar gratis" },
+            prueba: { cifra: "0 USD", periodo: "para siempre", texto: "14 días con todo, sin tarjeta. Al terminar sigues gratis con 100 movimientos al mes, 30 productos y 2 gastos fijos. Suscríbete solo si necesitas más.", boton: "Empezar gratis" },
             mensual: { cifra: null, periodo: "al mes", texto: "Finanzas y almacén completos. Cancela cuando quieras y conserva el acceso hasta el final del periodo pagado. Exporta o borra tus datos en cualquier momento.", boton: "Empezar gratis" }
         };
         const cifraMensual = $("planCifra").textContent;

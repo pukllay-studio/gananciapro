@@ -60,7 +60,7 @@
  "al mes": "ao mês",
  "tu@correo.com": "voce@email.com",
  "Usa todo sin tarjeta. Al terminar puedes seguir viendo y descargando tus datos; para seguir registrando te suscribes.": "Use tudo sem cartão. Ao terminar você pode continuar vendo e baixando seus dados; para continuar registrando, assine.",
- "14 días": "14 dias",
+ "14 días": "14 dias", "Gratis": "Grátis", "para siempre": "para sempre", "Plan Gratis": "Plano Grátis", "para siempre: hasta 100 movimientos al mes, 30 productos y 2 gastos fijos.": "para sempre: até 100 lançamentos por mês, 30 produtos e 2 despesas fixas.", "14 días con todo, sin tarjeta. Al terminar sigues gratis con 100 movimientos al mes, 30 productos y 2 gastos fijos. Suscríbete solo si necesitas más.": "14 dias com tudo, sem cartão. Depois você continua grátis com 100 lançamentos por mês, 30 produtos e 2 despesas fixas. Assine só se precisar de mais.", "Pasas solo al plan Gratis: sigues registrando hasta 100 movimientos al mes, 30 productos y 2 gastos fijos. Si necesitas más, te suscribes.": "Você passa sozinho para o plano Grátis: continua registrando até 100 lançamentos por mês, 30 produtos e 2 despesas fixas. Se precisar de mais, assine.", "Estás en el plan Gratis: hasta 100 movimientos al mes, 30 productos y 2 gastos fijos.": "Você está no plano Grátis: até 100 lançamentos por mês, 30 produtos e 2 despesas fixas.", "Llegaste a los 100 movimientos de este mes del plan Gratis. Suscríbete para seguir registrando sin límite.": "Você chegou aos 100 lançamentos deste mês do plano Grátis. Assine para continuar registrando sem limite.", "Llegaste al límite de 30 productos (cada talla o color cuenta) de tu plan. Suscríbete para agregar más.": "Você chegou ao limite de 30 produtos (cada tamanho ou cor conta) do seu plano. Assine para adicionar mais.", "Llegaste al límite de 2 gastos fijos de tu plan. Pasa a un plan superior para agregar más.": "Você chegou ao limite de 2 despesas fixas do seu plano. Mude para um plano superior para adicionar mais.",
  "Control inteligente de tu negocio": "Controle inteligente do seu negócio",
  "Programa para PC · US$ 135": "Programa para PC · US$ 135",
  "Para Windows y Mac. Pagas una sola vez y es tuyo para siempre. Tus datos se guardan en tu computadora y funciona sin internet; solo necesitas conexión una vez para activarlo.": "Para Windows e Mac. Você paga uma vez e é seu para sempre. Seus dados ficam no seu computador e funciona sem internet; só precisa de conexão uma vez para ativar.",
@@ -495,8 +495,8 @@
 };
 
     const R = [
-        [/^Tu plan: (Básico|Estándar|Premium) · (sin almacén|hasta \d+ productos?|productos sin límite) y (hasta \d+ gastos? fijos?|gastos fijos sin límite)\.$/, (m) => {
-            const plan = { "Básico": "Básico", "Estándar": "Padrão", "Premium": "Premium" }[m[1]];
+        [/^Tu plan: (Gratis|Básico|Estándar|Premium) · (sin almacén|hasta \d+ productos?|productos sin límite) y (hasta \d+ gastos? fijos?|gastos fijos sin límite)\.$/, (m) => {
+            const plan = { "Gratis": "Grátis", "Básico": "Básico", "Estándar": "Padrão", "Premium": "Premium" }[m[1]];
             const alm = m[2] === "sin almacén" ? "sem estoque" : m[2] === "productos sin límite" ? "produtos ilimitados" : m[2].replace(/^hasta (\d+) productos?$/, "até $1 produtos");
             const fij = m[3] === "gastos fijos sin límite" ? "despesas fixas ilimitadas" : m[3].replace(/^hasta (\d+) gastos? fijos?$/, "até $1 despesas fixas");
             return `Seu plano: ${plan} · ${alm} e ${fij}.`;

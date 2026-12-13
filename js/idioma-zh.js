@@ -59,7 +59,7 @@
 "al mes": "每月",
 "tu@correo.com": "you@email.com",
 "Usa todo sin tarjeta. Al terminar puedes seguir viendo y descargando tus datos; para seguir registrando te suscribes.": "无需银行卡即可使用全部功能。结束后仍可查看和下载你的数据；要继续记账，请订阅。",
-"14 días": "14天",
+"14 días": "14天", "Gratis": "免费版", "para siempre": "永久", "Plan Gratis": "免费版", "para siempre: hasta 100 movimientos al mes, 30 productos y 2 gastos fijos.": "永久：每月最多 100 笔记录、30 个商品和 2 项固定支出。", "14 días con todo, sin tarjeta. Al terminar sigues gratis con 100 movimientos al mes, 30 productos y 2 gastos fijos. Suscríbete solo si necesitas más.": "14 天全部功能，无需银行卡。之后继续免费使用：每月 100 笔记录、30 个商品和 2 项固定支出。需要更多时再订阅。", "Pasas solo al plan Gratis: sigues registrando hasta 100 movimientos al mes, 30 productos y 2 gastos fijos. Si necesitas más, te suscribes.": "你会自动转为免费版：每月仍可记录最多 100 笔、30 个商品和 2 项固定支出。需要更多时再订阅。", "Estás en el plan Gratis: hasta 100 movimientos al mes, 30 productos y 2 gastos fijos.": "你正在使用免费版：每月最多 100 笔记录、30 个商品和 2 项固定支出。", "Llegaste a los 100 movimientos de este mes del plan Gratis. Suscríbete para seguir registrando sin límite.": "你已用完免费版本月的 100 笔记录。订阅即可无限记录。", "Llegaste al límite de 30 productos (cada talla o color cuenta) de tu plan. Suscríbete para agregar más.": "你已达到套餐 30 个商品的上限（每个尺码或颜色都算）。订阅即可添加更多。", "Llegaste al límite de 2 gastos fijos de tu plan. Pasa a un plan superior para agregar más.": "你已达到套餐 2 项固定支出的上限。升级套餐即可添加更多。",
 "Control inteligente de tu negocio": "智能管理你的生意",
 "Programa para PC · US$ 135": "电脑版程序 · 135 美元",
 "Para Windows y Mac. Pagas una sola vez y es tuyo para siempre. Tus datos se guardan en tu computadora y funciona sin internet; solo necesitas conexión una vez para activarlo.": "适用于 Windows 和 Mac。一次付费，永久拥有。数据保存在你的电脑上，无需联网即可使用；仅在激活时需要联网一次。",
@@ -494,8 +494,8 @@
 };
 
     const R = [
-        [/^Tu plan: (Básico|Estándar|Premium) · (sin almacén|hasta \d+ productos?|productos sin límite) y (hasta \d+ gastos? fijos?|gastos fijos sin límite)\.$/, (m) => {
-            const plan = { "Básico": "基础版", "Estándar": "标准版", "Premium": "高级版" }[m[1]];
+        [/^Tu plan: (Gratis|Básico|Estándar|Premium) · (sin almacén|hasta \d+ productos?|productos sin límite) y (hasta \d+ gastos? fijos?|gastos fijos sin límite)\.$/, (m) => {
+            const plan = { "Gratis": "免费版", "Básico": "基础版", "Estándar": "标准版", "Premium": "高级版" }[m[1]];
             const alm = m[2] === "sin almacén" ? "无库存" : m[2] === "productos sin límite" ? "商品数量不限" : m[2].replace(/^hasta (\d+) productos?$/, "最多 $1 件商品");
             const fij = m[3] === "gastos fijos sin límite" ? "固定支出不限" : m[3].replace(/^hasta (\d+) gastos? fijos?$/, "最多 $1 项固定支出");
             return `你的套餐：${plan} · ${alm}，${fij}。`;

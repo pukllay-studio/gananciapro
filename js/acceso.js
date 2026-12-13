@@ -213,7 +213,8 @@
             return { acceso: true, estado: fila.estado, dias: null, fin: hasta(fila.acceso_hasta) };
         }
 
-        return { acceso: false, estado: fila.estado === "prueba" ? "prueba_vencida" : "sin_suscripcion", dias: null };
+        /* Sin prueba ni pago vigente: plan Gratis con topes (los aplica el servidor) */
+        return { acceso: true, estado: "gratis", dias: null, pagoAntes: fila.estado !== "prueba" };
     }
 
     const TEXTO_SOLO_LECTURA =
@@ -233,6 +234,8 @@
         } else if (info.estado === "cancelada") {
             texto = `Tu suscripción termina el ${info.fin.toLocaleDateString((window.GP_IDIOMA ? window.GP_IDIOMA.locale() : "es-PE"))}.`;
             nivel = "aviso";
+        } else if (info.estado === "gratis") {
+            texto = "Estás en el plan Gratis: hasta 100 movimientos al mes, 30 productos y 2 gastos fijos.";
         } else if (!info.acceso) {
             texto = `${info.estado === "prueba_vencida" ? "Tu prueba terminó." : "Tu suscripción terminó."} ${TEXTO_SOLO_LECTURA}`;
             nivel = "error";
@@ -257,12 +260,12 @@
         if ($("mensajeOperacion") && !info.acceso) $("mensajeOperacion").textContent = TEXTO_SOLO_LECTURA;
 
         /* "Gestionar suscripción": solo para quien ya pagó alguna vez (no en prueba ni cortesía) */
-        $("btnGestionar").hidden = !["activa", "cancelada", "sin_suscripcion"].includes(info.estado);
+        $("btnGestionar").hidden = !(["activa", "cancelada"].includes(info.estado) || (info.estado === "gratis" && info.pagoAntes));
 
         document.dispatchEvent(new CustomEvent("gp-acceso"));
     }
 
-    const NOMBRES_PLAN = { basico: "Básico", estandar: "Estándar", premium: "Premium" };
+    const NOMBRES_PLAN = { gratis: "Gratis", basico: "Básico", estandar: "Estándar", premium: "Premium" };
 
     function limiteTexto(n, singular, plural) {
         return n === null ? `${plural} sin límite` : `hasta ${n} ${n === 1 ? singular : plural}`;

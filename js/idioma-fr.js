@@ -59,7 +59,7 @@
 "al mes": "par mois",
 "tu@correo.com": "vous@email.com",
 "Usa todo sin tarjeta. Al terminar puedes seguir viendo y descargando tus datos; para seguir registrando te suscribes.": "Utilisez tout sans carte. À la fin, vous pouvez continuer à consulter et télécharger vos données ; pour continuer à enregistrer, vous vous abonnez.",
-"14 días": "14 jours",
+"14 días": "14 jours", "Gratis": "Gratuit", "para siempre": "pour toujours", "Plan Gratis": "Offre Gratuite", "para siempre: hasta 100 movimientos al mes, 30 productos y 2 gastos fijos.": "pour toujours : jusqu'à 100 opérations par mois, 30 produits et 2 dépenses fixes.", "14 días con todo, sin tarjeta. Al terminar sigues gratis con 100 movimientos al mes, 30 productos y 2 gastos fijos. Suscríbete solo si necesitas más.": "14 jours avec tout, sans carte. Ensuite vous restez en gratuit avec 100 opérations par mois, 30 produits et 2 dépenses fixes. Abonnez-vous seulement si vous avez besoin de plus.", "Pasas solo al plan Gratis: sigues registrando hasta 100 movimientos al mes, 30 productos y 2 gastos fijos. Si necesitas más, te suscribes.": "Vous passez automatiquement à l'offre Gratuite : vous continuez à enregistrer jusqu'à 100 opérations par mois, 30 produits et 2 dépenses fixes. Si vous avez besoin de plus, vous vous abonnez.", "Estás en el plan Gratis: hasta 100 movimientos al mes, 30 productos y 2 gastos fijos.": "Vous êtes sur l'offre Gratuite : jusqu'à 100 opérations par mois, 30 produits et 2 dépenses fixes.", "Llegaste a los 100 movimientos de este mes del plan Gratis. Suscríbete para seguir registrando sin límite.": "Vous avez atteint les 100 opérations de ce mois de l'offre Gratuite. Abonnez-vous pour continuer sans limite.", "Llegaste al límite de 30 productos (cada talla o color cuenta) de tu plan. Suscríbete para agregar más.": "Vous avez atteint la limite de 30 produits (chaque taille ou couleur compte) de votre offre. Abonnez-vous pour en ajouter.", "Llegaste al límite de 2 gastos fijos de tu plan. Pasa a un plan superior para agregar más.": "Vous avez atteint la limite de 2 dépenses fixes de votre offre. Passez à une offre supérieure pour en ajouter.",
 "Control inteligente de tu negocio": "Contrôle intelligent de votre entreprise",
 "Programa para PC · US$ 135": "Programme pour PC · 135 US$",
 "Para Windows y Mac. Pagas una sola vez y es tuyo para siempre. Tus datos se guardan en tu computadora y funciona sin internet; solo necesitas conexión una vez para activarlo.": "Pour Windows et Mac. Vous payez une seule fois et il est à vous pour toujours. Vos données sont enregistrées sur votre ordinateur et il fonctionne sans internet ; une connexion n'est nécessaire qu'une fois pour l'activer.",
@@ -494,8 +494,8 @@
 };
 
     const R = [
-        [/^Tu plan: (Básico|Estándar|Premium) · (sin almacén|hasta \d+ productos?|productos sin límite) y (hasta \d+ gastos? fijos?|gastos fijos sin límite)\.$/, (m) => {
-            const plan = { "Básico": "Basique", "Estándar": "Standard", "Premium": "Premium" }[m[1]];
+        [/^Tu plan: (Gratis|Básico|Estándar|Premium) · (sin almacén|hasta \d+ productos?|productos sin límite) y (hasta \d+ gastos? fijos?|gastos fijos sin límite)\.$/, (m) => {
+            const plan = { "Gratis": "Gratuit", "Básico": "Basique", "Estándar": "Standard", "Premium": "Premium" }[m[1]];
             const alm = m[2] === "sin almacén" ? "sans stock" : m[2] === "productos sin límite" ? "produits illimités" : m[2].replace(/^hasta (\d+) productos?$/, "jusqu'à $1 produits");
             const fij = m[3] === "gastos fijos sin límite" ? "charges fixes illimitées" : m[3].replace(/^hasta (\d+) gastos? fijos?$/, "jusqu'à $1 charges fixes");
             return `Votre offre : ${plan} · ${alm} et ${fij}.`;

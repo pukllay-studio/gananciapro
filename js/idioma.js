@@ -134,7 +134,7 @@
         "al mes": "per month",
         "tu@correo.com": "you@email.com",
         "Usa todo sin tarjeta. Al terminar puedes seguir viendo y descargando tus datos; para seguir registrando te suscribes.": "Use everything with no card. When it ends you can still view and download your data; to keep logging you subscribe.",
-        "14 días": "14 days",
+        "14 días": "14 days", "Gratis": "Free", "para siempre": "forever", "Plan Gratis": "Free plan", "para siempre: hasta 100 movimientos al mes, 30 productos y 2 gastos fijos.": "forever: up to 100 entries a month, 30 products and 2 recurring expenses.", "14 días con todo, sin tarjeta. Al terminar sigues gratis con 100 movimientos al mes, 30 productos y 2 gastos fijos. Suscríbete solo si necesitas más.": "14 days with everything, no card. After that you stay free with 100 entries a month, 30 products and 2 recurring expenses. Subscribe only if you need more.", "Pasas solo al plan Gratis: sigues registrando hasta 100 movimientos al mes, 30 productos y 2 gastos fijos. Si necesitas más, te suscribes.": "You move to the Free plan automatically: you keep recording up to 100 entries a month, 30 products and 2 recurring expenses. If you need more, you subscribe.", "Estás en el plan Gratis: hasta 100 movimientos al mes, 30 productos y 2 gastos fijos.": "You are on the Free plan: up to 100 entries a month, 30 products and 2 recurring expenses.", "Llegaste a los 100 movimientos de este mes del plan Gratis. Suscríbete para seguir registrando sin límite.": "You reached this month's 100 entries on the Free plan. Subscribe to keep recording without limits.", "Llegaste al límite de 30 productos (cada talla o color cuenta) de tu plan. Suscríbete para agregar más.": "You reached your plan's limit of 30 products (each size or color counts). Subscribe to add more.", "Llegaste al límite de 2 gastos fijos de tu plan. Pasa a un plan superior para agregar más.": "You reached your plan's limit of 2 recurring expenses. Upgrade to add more.",
         "Control inteligente de tu negocio": "Smart control of your business",
         "Programa para PC · US$ 135": "PC program · US$ 135",
         "Para Windows y Mac. Pagas una sola vez y es tuyo para siempre. Tus datos se guardan en tu computadora y funciona sin internet; solo necesitas conexión una vez para activarlo.": "For Windows and Mac. Pay once and it is yours for good. Your data stays on your computer and it works offline; you only need a connection once to activate it.",
@@ -381,8 +381,8 @@
     /* ---------- Reglas con datos variables ---------- */
     const num = (s) => s;
     const R = [
-        [/^Tu plan: (Básico|Estándar|Premium) · (sin almacén|hasta \d+ productos?|productos sin límite) y (hasta \d+ gastos? fijos?|gastos fijos sin límite)\.$/, (m) => {
-            const plan = { "Básico": "Basic", "Estándar": "Standard", "Premium": "Premium" }[m[1]];
+        [/^Tu plan: (Gratis|Básico|Estándar|Premium) · (sin almacén|hasta \d+ productos?|productos sin límite) y (hasta \d+ gastos? fijos?|gastos fijos sin límite)\.$/, (m) => {
+            const plan = { "Gratis": "Free", "Básico": "Basic", "Estándar": "Standard", "Premium": "Premium" }[m[1]];
             const alm = m[2] === "sin almacén" ? "no warehouse" : m[2] === "productos sin límite" ? "unlimited products" : m[2].replace(/^hasta (\d+) productos?$/, "up to $1 products");
             const fij = m[3] === "gastos fijos sin límite" ? "unlimited recurring expenses" : m[3].replace(/^hasta (\d+) gastos? fijos?$/, "up to $1 recurring expenses");
             return `Your plan: ${plan} · ${alm} and ${fij}.`;

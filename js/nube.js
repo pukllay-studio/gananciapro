@@ -227,7 +227,7 @@
         async miPlan() {
             const { data, error } = await cliente.rpc("mi_plan");
             if (error || !data || typeof data.plan !== "string") return null;
-            return { plan: data.plan, variantes: data.variantes ?? null, gastosFijos: data.gastos_fijos ?? null };
+            return { plan: data.plan, variantes: data.variantes ?? null, gastosFijos: data.gastos_fijos ?? null, operacionesMes: data.operaciones_mes ?? null, operacionesUsadas: data.operaciones_usadas ?? 0 };
         },
 
         /* Abre el pago de Polar: lo crea una función del servidor con la sesión del cliente */
