@@ -3812,3 +3812,6 @@ body[data-vista="caja"] #migracion {
 @media (prefers-reduced-motion: reduce) { .meta-barra > span { transition: none; } }
 .prov-mov input[maxlength="3"] { width: 72px; flex: 0 0 72px; text-transform: uppercase; }
 .form-caja .campo { display: grid; gap: 6px; align-content: end; }
+.voz { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; }
+.voz p { margin: 0; }
+#btnVoz[aria-pressed="true"] { outline: 2px solid var(--mal); outline-offset: 2px; }

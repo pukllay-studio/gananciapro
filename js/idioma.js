@@ -24,6 +24,12 @@
 
     /* ---------- Diccionario exacto (español → inglés) ---------- */
     const D = {
+"Dictar por voz": "Dictate by voice",
+"Escuchando… (toca para parar)": "Listening… (tap to stop)",
+"Habla ahora.": "Speak now.",
+"Ej.: «vendí 3 gaseosas a 2 soles» o «gasté 20 soles en pasajes».": "Spanish dictation, e.g. “vendí 3 gaseosas a 2 soles”.",
+"No diste permiso al micrófono. Actívalo en el candado de la barra de direcciones.": "Microphone permission was denied. Enable it from the padlock in the address bar.",
+"No se pudo escuchar. Revisa tu micrófono e inténtalo de nuevo.": "Could not listen. Check your microphone and try again.",
 "Caja": "Cash",
 "Caja y proveedores": "Cash and suppliers",
 "Cierre de caja": "Cash closing",
