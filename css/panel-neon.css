@@ -178,3 +178,10 @@ body:not([data-sesion="no"]) #tablero .parada-neg { stop-color: var(--pn-rojo) !
 body:not([data-sesion="no"]) #tablero .grafico .linea-gan { stroke: url(#signoGan) !important; filter: none; }
 body:not([data-sesion="no"]) #tablero .punto-final.neg { fill: var(--pn-rojo) !important; }
 body:not([data-sesion="no"]) #tablero .grafico .etiqueta-max.neg { fill: var(--pn-rojo) !important; }
+/* Meta del mes en el panel neón */
+body:not([data-sesion="no"]) #tablero .meta-mes { margin-bottom: 18px; }
+body:not([data-sesion="no"]) #tablero .meta-barra { background: rgba(255, 255, 255, 0.07) !important; height: 14px; }
+body:not([data-sesion="no"]) #tablero .meta-barra > span { background: linear-gradient(90deg, #0f7a3e, var(--pn-verde)) !important; box-shadow: 0 0 12px rgba(34, 224, 122, 0.55); /* taste-skill-ignore */ }
+body:not([data-sesion="no"]) #tablero .meta-form input { background: #070f0c !important; color: var(--pn-texto) !important; border: 1px solid var(--pn-borde) !important; border-radius: 12px !important; }
+body:not([data-sesion="no"]) #tablero #metaTexto { color: var(--pn-texto) !important; }
+body:not([data-sesion="no"]) #tablero .meta-form button { background: var(--pn-verde) !important; color: #04110a !important; border: 0 !important; border-radius: 999px !important; }

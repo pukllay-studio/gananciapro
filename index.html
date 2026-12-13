@@ -382,6 +382,7 @@
             <button type="button" id="navFinanzas" role="tab" aria-selected="true">Finanzas</button>
             <button type="button" id="navAlmacen" role="tab" aria-selected="false">Almacén</button>
             <button type="button" id="navPanel" role="tab" aria-selected="false">Panel</button>
+            <button type="button" id="navCaja" role="tab" aria-selected="false">Caja</button>
         </nav>
 
         <h1 class="app-titulo">Finanzas</h1>
@@ -795,6 +796,19 @@
                 <article class="kpi kpi-ops"><span class="kpi-ico" aria-hidden="true"><svg><use href="#ico-lista"/></svg></span><p class="kpi-etiqueta">Operaciones</p><p class="kpi-valor" id="kpiOps">–</p><p class="kpi-delta" id="kpiOpsD"></p></article>
             </div>
 
+            <article class="tablero-tarjeta meta-mes" id="tarjetaMeta">
+                <div class="meta-cab">
+                    <h3>Meta de ganancia del mes</h3>
+                    <form id="formMeta" class="meta-form">
+                        <label for="metaMonto" class="solo-lector">Meta de ganancia</label>
+                        <input type="number" inputmode="decimal" id="metaMonto" min="1" max="100000000" step="0.01" placeholder="Ej.: 3000">
+                        <button type="submit" class="btn-secundario btn-chico">Guardar meta</button>
+                    </form>
+                </div>
+                <div class="meta-barra" role="progressbar" aria-labelledby="metaTexto" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="metaRelleno"></span></div>
+                <p id="metaTexto" class="nota">Escribe cuánto quieres ganar este mes.</p>
+            </article>
+
             <h2 class="solo-lector">Gráficos y resúmenes</h2>
             <div class="tablero-grid">
                 <article class="tablero-tarjeta tablero-ancha">
@@ -852,7 +866,70 @@
                     <h3>Stock bajo en el almacén</h3>
                     <ul id="stockBajo" class="barras"></ul>
                 </article>
+                <article class="tablero-tarjeta" id="tarjetaSinMov" hidden>
+                    <h3>Productos que no se venden</h3>
+                    <p class="nota">Con stock y sin ventas en los últimos 30 días.</p>
+                    <ul id="sinMovimiento" class="barras"></ul>
+                </article>
             </div>
+        </section>
+
+        <section id="caja" class="caja" aria-labelledby="tituloCaja">
+            <h1 id="tituloCaja">Caja y proveedores</h1>
+
+            <article class="caja-tarjeta" aria-labelledby="tituloCierre">
+                <h2 id="tituloCierre">Cierre de caja</h2>
+                <p class="nota">Al final del día cuenta el efectivo y compáralo con lo que registraste. Así sabes si falta o sobra dinero.</p>
+                <form id="formCierre" class="form-caja">
+                    <div class="campo">
+                        <label for="cierreFecha">Día</label>
+                        <input type="date" id="cierreFecha" required>
+                    </div>
+                    <div class="campo">
+                        <label for="cierreMoneda">Moneda</label>
+                        <select id="cierreMoneda"></select>
+                    </div>
+                    <div class="campo">
+                        <label for="cierreInicial">Efectivo al abrir</label>
+                        <input type="number" inputmode="decimal" id="cierreInicial" min="0" max="100000000" step="0.01" value="0" required>
+                    </div>
+                    <div class="campo">
+                        <label for="cierreOtros">Cobrado por Yape, Plin o tarjeta</label>
+                        <input type="number" inputmode="decimal" id="cierreOtros" min="0" max="100000000" step="0.01" value="0">
+                    </div>
+                    <div class="campo">
+                        <label for="cierreContado">Efectivo contado al cerrar</label>
+                        <input type="number" inputmode="decimal" id="cierreContado" min="0" max="100000000" step="0.01" required>
+                    </div>
+                    <div class="campo">
+                        <label for="cierreNota">Nota (opcional)</label>
+                        <input type="text" id="cierreNota" maxlength="200" autocomplete="off">
+                    </div>
+                    <dl id="cierreCalculo" class="caja-calculo" aria-live="polite"></dl>
+                    <button type="submit">Guardar cierre</button>
+                </form>
+                <p id="mensajeCierre" class="mensaje-acceso" role="status" aria-live="polite"></p>
+                <h3>Últimos cierres</h3>
+                <ul id="listaCierres" class="caja-lista"></ul>
+            </article>
+
+            <article class="caja-tarjeta" aria-labelledby="tituloProveedores">
+                <h2 id="tituloProveedores">Proveedores</h2>
+                <p class="nota">Anota lo que compras a crédito y lo que vas pagando. El saldo te dice cuánto debes a cada proveedor.</p>
+                <form id="formProveedor" class="form-caja">
+                    <div class="campo">
+                        <label for="provNombre">Nombre del proveedor</label>
+                        <input type="text" id="provNombre" maxlength="80" required autocomplete="off">
+                    </div>
+                    <div class="campo">
+                        <label for="provTelefono">Teléfono (opcional)</label>
+                        <input type="tel" id="provTelefono" maxlength="20" autocomplete="off">
+                    </div>
+                    <button type="submit" class="btn-secundario">Agregar proveedor</button>
+                </form>
+                <p id="mensajeProveedor" class="mensaje-acceso" role="status" aria-live="polite"></p>
+                <ul id="listaProveedores" class="caja-lista proveedores-lista"></ul>
+            </article>
         </section>
 
         <section id="almacen" class="almacen" aria-labelledby="tituloAlmacen">
@@ -1125,6 +1202,7 @@
     <script src="js/instalar.js"></script>
     <div id="reporteImpresion" class="reporte-impresion" aria-hidden="true"></div>
     <script src="js/gastosfijos.js"></script>
+    <script src="js/caja.js"></script>
     <script src="js/reporte.js"></script>
     <script src="js/escaner.js"></script>
 </body>

@@ -406,6 +406,85 @@
             comprobar(await cliente.from("gastos_fijos").delete().eq("id", id));
         },
 
+        /* ---------- Proveedores (compras a crédito y pagos) ---------- */
+        async listarProveedores() {
+            const [prov, movs] = await Promise.all([
+                cliente.from("proveedores").select("id, nombre, telefono, nota").order("nombre", { ascending: true }).limit(500),
+                cliente.from("proveedor_movimientos").select("id, proveedor_id, tipo, importe, moneda, fecha, nota")
+                    .order("fecha", { ascending: false }).order("creado_en", { ascending: false }).limit(5000)
+            ]);
+            comprobar(prov);
+            comprobar(movs);
+            return prov.data.map((p) => ({
+                ...p,
+                movimientos: movs.data.filter((m) => m.proveedor_id === p.id).map((m) => ({ ...m, importe: Number(m.importe) }))
+            }));
+        },
+
+        async crearProveedor(p) {
+            const { data } = comprobar(
+                await cliente.from("proveedores").insert([{
+                    nombre: String(p.nombre || "").trim().slice(0, 80),
+                    telefono: String(p.telefono || "").trim().slice(0, 20),
+                    nota: String(p.nota || "").trim().slice(0, 200)
+                }]).select("id, nombre, telefono, nota").single()
+            );
+            return { ...data, movimientos: [] };
+        },
+
+        async borrarProveedor(id) {
+            comprobar(await cliente.from("proveedores").delete().eq("id", id));
+        },
+
+        async registrarMovProveedor(m) {
+            const { data } = comprobar(
+                await cliente.from("proveedor_movimientos").insert([{
+                    proveedor_id: m.proveedor_id,
+                    tipo: m.tipo,
+                    importe: m.importe,
+                    moneda: m.moneda,
+                    fecha: m.fecha,
+                    nota: String(m.nota || "").trim().slice(0, 120)
+                }]).select("id, proveedor_id, tipo, importe, moneda, fecha, nota").single()
+            );
+            return { ...data, importe: Number(data.importe) };
+        },
+
+        async borrarMovProveedor(id) {
+            comprobar(await cliente.from("proveedor_movimientos").delete().eq("id", id));
+        },
+
+        /* ---------- Cierre de caja ---------- */
+        async listarCierres() {
+            const { data } = comprobar(
+                await cliente.from("cierres_caja")
+                    .select("id, fecha, moneda, inicial, ingresos, gastos, otros_medios, contado, nota")
+                    .order("fecha", { ascending: false }).limit(60)
+            );
+            const n = (v) => Number(v);
+            return data.map((c) => ({ ...c, inicial: n(c.inicial), ingresos: n(c.ingresos), gastos: n(c.gastos), otros_medios: n(c.otros_medios), contado: n(c.contado) }));
+        },
+
+        /* Un cierre por día y moneda: si ya existe, se reemplaza */
+        async guardarCierre(c) {
+            comprobar(
+                await cliente.from("cierres_caja").upsert([{
+                    fecha: c.fecha, moneda: c.moneda, inicial: c.inicial, ingresos: c.ingresos, gastos: c.gastos,
+                    otros_medios: c.otros_medios, contado: c.contado, nota: String(c.nota || "").trim().slice(0, 200)
+                }], { onConflict: "user_id,fecha,moneda" })
+            );
+        },
+
+        async borrarCierre(id) {
+            comprobar(await cliente.from("cierres_caja").delete().eq("id", id));
+        },
+
+        /* Productos con stock que no se venden hace N días */
+        async productosSinMovimiento(dias) {
+            const { data } = comprobar(await cliente.rpc("almacen_sin_movimiento", { p_dias: dias }));
+            return data || [];
+        },
+
         /* Registra los gastos fijos que toquen este mes. Devuelve cuántos se crearon (0 si no aplica). */
         async generarGastosFijos(hoy) {
             const { data, error } = await cliente.rpc("generar_gastos_fijos", { p_hoy: hoy });
@@ -684,7 +763,7 @@
 
         /* Todos los datos del usuario, para descargarlos (derecho de portabilidad) */
         async exportarTodo() {
-            const tablas = ["operaciones", "gastos_fijos", "almacen_categorias", "almacen_productos", "almacen_ventas",
+            const tablas = ["operaciones", "gastos_fijos", "proveedores", "proveedor_movimientos", "cierres_caja", "almacen_categorias", "almacen_productos", "almacen_ventas",
                 "almacen_venta_detalles", "almacen_movimientos", "consentimientos", "suscripciones"];
             const LIMITE = 100000;
             const salida = { generado_en: new Date().toISOString(), version: 1, completo: true, errores: [] };

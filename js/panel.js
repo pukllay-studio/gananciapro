@@ -622,6 +622,83 @@
         barras(ul, (datos.top || []).map((f) => ({ nombre: f.nombre, valor: Number(f.unidades) })), (v) => v + " u.");
     }
 
+    /* ---------- Meta de ganancia del mes (se guarda en este dispositivo, por moneda) ---------- */
+    const CLAVE_META = "gananciapro_meta_v1";
+    let metaActual = { ganancia: 0, codigo: "PEN", mes: "" };
+
+    function leerMetas() {
+        try {
+            const v = JSON.parse(localStorage.getItem(CLAVE_META) || "{}");
+            return v && typeof v === "object" ? v : {};
+        } catch (e) { return {}; }
+    }
+
+    function pintarMeta() {
+        const { ganancia, codigo, mes } = metaActual;
+        const meta = Number(leerMetas()[codigo]) || 0;
+        const relleno = $("metaRelleno");
+        const barra = relleno && relleno.parentElement;
+        const texto = $("metaTexto");
+        const entrada = $("metaMonto");
+        if (!relleno || !texto) return;
+        if (entrada && document.activeElement !== entrada) entrada.value = meta > 0 ? String(meta) : "";
+        if (meta <= 0) {
+            relleno.style.width = "0%";
+            barra.setAttribute("aria-valuenow", "0");
+            texto.textContent = "Escribe cuánto quieres ganar este mes.";
+            return;
+        }
+        const pct = Math.max(0, Math.min(100, (ganancia / meta) * 100));
+        relleno.style.width = pct.toFixed(1) + "%";
+        barra.setAttribute("aria-valuenow", pct.toFixed(0));
+        barra.dataset.lograda = String(ganancia >= meta);
+        const falta = meta - ganancia;
+        texto.textContent = ganancia >= meta
+            ? `¡Meta cumplida! Ganaste ${moneda(ganancia, codigo)} de ${moneda(meta, codigo)}.`
+            : `Llevas ${moneda(Math.max(0, ganancia), codigo)} de ${moneda(meta, codigo)} (${pct.toFixed(0)}%). Te faltan ${moneda(falta, codigo)}.`;
+        if (mes && mes !== mesActual()) texto.textContent += " (mes elegido: " + mes + ")";
+    }
+
+    const formMeta = $("formMeta");
+    if (formMeta) {
+        formMeta.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const valor = Number($("metaMonto").value);
+            const metas = leerMetas();
+            if (!Number.isFinite(valor) || valor <= 0) delete metas[metaActual.codigo];
+            else metas[metaActual.codigo] = Math.min(100000000, Math.round(valor * 100) / 100);
+            try { localStorage.setItem(CLAVE_META, JSON.stringify(metas)); } catch (err) { /* sin almacenamiento */ }
+            $("metaMonto").blur();
+            pintarMeta();
+        });
+    }
+
+    /* ---------- Productos con stock que no se venden hace 30 días ---------- */
+    async function pintarSinMovimiento(mio) {
+        const tarjeta = $("tarjetaSinMov");
+        if (!tarjeta || typeof window.Nube.productosSinMovimiento !== "function") return;
+        let lista;
+        try {
+            lista = await window.Nube.productosSinMovimiento(30);
+        } catch (e) {
+            tarjeta.hidden = true;
+            return;
+        }
+        if (mio !== pedido) return;
+        tarjeta.hidden = false;
+        const ul = $("sinMovimiento");
+        ul.dataset.tipo = "stock";
+        if (!lista.length) {
+            ul.replaceChildren();
+            const li = document.createElement("li");
+            li.className = "vacio";
+            li.textContent = "Todo se mueve: no hay productos parados.";
+            ul.appendChild(li);
+            return;
+        }
+        barras(ul, lista.map((p) => ({ nombre: [p.nombre, p.talla, p.color].filter(Boolean).join(" · "), valor: Number(p.stock) })), (v) => v + " u.");
+    }
+
     async function pintar() {
         const selMes = $("tabMes");
         const selMon = $("tabMoneda");
@@ -671,6 +748,9 @@
             anillo.style.setProperty("--pct", pct.toFixed(1));
         }
 
+        metaActual = { ganancia, codigo, mes };
+        pintarMeta();
+
         dibujarLinea(datos.dias, mes, codigo);
         barras($("topGastos"), datos.top_gastos.map((f) => ({ nombre: f.nombre || "Sin descripción", valor: Number(f.valor) })), (v) => moneda(v, codigo));
         barras($("topIngresos"), datos.top_ingresos.map((f) => ({ nombre: f.nombre || "Sin descripción", valor: Number(f.valor) })), (v) => moneda(v, codigo));
@@ -678,6 +758,7 @@
         $("topIngresos").dataset.tipo = "ingreso";
         pintarCategorias(mes, codigo, mio);
         pintarAlmacen(mes, codigo, mio);
+        pintarSinMovimiento(mio);
 
         const bajos = productos
             .filter((p) => p.activo !== false && Number(p.stock) <= 5)
@@ -735,7 +816,7 @@
 
     function irAPanel() {
         document.body.dataset.vista = "panel";
-        for (const id of ["navFinanzas", "navAlmacen", "navPanel"]) {
+        for (const id of ["navFinanzas", "navAlmacen", "navPanel", "navCaja"]) {
             $(id).setAttribute("aria-selected", String(id === "navPanel"));
         }
         if (!$("tabMes").value) $("tabMes").value = mesActual();
@@ -743,7 +824,7 @@
     }
 
     navPanel.addEventListener("click", irAPanel);
-    for (const id of ["navFinanzas", "navAlmacen"]) {
+    for (const id of ["navFinanzas", "navAlmacen", "navCaja"]) {
         $(id).addEventListener("click", () => navPanel.setAttribute("aria-selected", "false"));
     }
     $("tabMes").addEventListener("change", pintar);

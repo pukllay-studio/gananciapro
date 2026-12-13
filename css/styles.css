@@ -3748,3 +3748,67 @@ body:not([data-sesion="no"]) .pie-guias { display: none; }
 .parada-pos { stop-color: var(--acento); }
 .parada-neg { stop-color: #d64545; }
 .grafico .linea-gan { stroke: url(#signoGan); }
+
+/* ==========================================================================
+   CAJA: cierre de caja y proveedores
+   ========================================================================== */
+body:not([data-sesion="si"]) .caja,
+body:not([data-vista="caja"]) .caja,
+body[data-vista="caja"] .bienvenida,
+body[data-vista="caja"] .operaciones,
+body[data-vista="caja"] .resumen,
+body[data-vista="caja"] .historial,
+body[data-vista="caja"] .gastos-fijos,
+body[data-vista="caja"] .panel-cuenta,
+body[data-vista="caja"] .app-titulo,
+body[data-vista="caja"] #migracion {
+    display: none !important;
+}
+.caja { display: grid; gap: 20px; }
+.caja > h1 { margin: 14px 0 0; font-size: clamp(1.6rem, 2.6vw, 2.1rem); }
+.caja-tarjeta {
+    background: var(--surface); border: 1px solid var(--borde, rgba(0,0,0,.1)); border-radius: 18px;
+    padding: clamp(16px, 3vw, 28px);
+}
+.caja-tarjeta h2 { margin: 0 0 6px; font-size: clamp(1.2rem, 1.8vw, 1.45rem); }
+.caja-tarjeta h3 { margin: 22px 0 8px; font-size: 1rem; }
+.form-caja { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px 18px; margin-top: 16px; align-items: end; }
+.form-caja > button, .form-caja > .caja-calculo { grid-column: 1 / -1; justify-self: start; }
+.form-caja > .caja-calculo { justify-self: stretch; }
+.caja-calculo { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 4px 0 0; }
+.caja-calculo > div { border: 1px solid var(--borde, rgba(0,0,0,.1)); border-radius: 12px; padding: 10px 12px; }
+.caja-calculo dt { font-size: .82rem; color: var(--texto-suave); }
+.caja-calculo dd { margin: 2px 0 0; font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.caja-calculo [data-estado="bien"], .caja-lista [data-estado="bien"] { border-color: var(--ok, #1a7f4b); }
+.caja-calculo [data-estado="mal"] dd, .caja-lista li[data-estado="mal"] span, .prov-saldo[data-estado="mal"] { color: var(--mal); }
+.caja-calculo [data-estado="aviso"] dd, .caja-lista li[data-estado="aviso"] span, .prov-saldo[data-estado="aviso"] { color: var(--aviso, #92400e); }
+.prov-saldo[data-estado="bien"], .caja-lista li[data-estado="bien"] span { color: var(--ok, #1a7f4b); }
+.caja-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.caja-lista > li { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between;
+    border: 1px solid var(--borde, rgba(0,0,0,.1)); border-radius: 14px; padding: 12px 14px; }
+.caja-lista > li > div { display: grid; gap: 2px; }
+.caja-lista .vacio { color: var(--texto-suave); justify-content: flex-start; }
+.proveedores-lista { margin-top: 16px; }
+.proveedores-lista > li { display: grid; justify-content: stretch; }
+.prov-cab { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
+.prov-saldo { font-weight: 700; }
+.prov-tel { font-size: .9rem; }
+.prov-mov { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.prov-mov input, .prov-mov select { min-height: 40px; }
+.prov-mov input[type="number"] { width: 120px; }
+.prov-mov input:not([type]) { flex: 1 1 140px; }
+.prov-movs { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; font-size: .9rem; }
+.prov-movs li { display: flex; gap: 10px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.proveedores-lista > li > .btn-peligro { justify-self: start; }
+
+/* Meta del mes (Panel) */
+.meta-mes { display: grid; gap: 10px; }
+.meta-cab { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+.meta-cab h3 { margin: 0; }
+.meta-form { display: flex; gap: 8px; align-items: center; }
+.meta-form input { width: 140px; min-height: 38px; }
+.meta-barra { height: 12px; border-radius: 999px; background: rgba(127,127,127,.18); overflow: hidden; }
+.meta-barra > span { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--acento); transition: width .5s ease; }
+@media (prefers-reduced-motion: reduce) { .meta-barra > span { transition: none; } }
+.prov-mov input[maxlength="3"] { width: 72px; flex: 0 0 72px; text-transform: uppercase; }
+.form-caja .campo { display: grid; gap: 6px; align-content: end; }
