@@ -327,7 +327,8 @@
             items.forEach((it, i) => { if (it.ing > 0 && (mayor < 0 || it.ing > items[mayor].ing)) mayor = i; });
             items.forEach((it, i) => {
                 const cx = xc(i);
-                const grupo = el("g", { class: "barra-grupo" + (reducido ? "" : " crece"), style: "--i:" + Math.min(i, 30) });
+                const grupo = el("g", { class: "barra-grupo" + (reducido ? "" : " crece") });
+                grupo.style.setProperty("--i", String(Math.min(i, 30)));
                 const dI = barraPath(cx - bw - 1, y(it.ing), bw, base);
                 const dG = barraPath(cx + 1, y(it.gas), bw, base);
                 if (dI) grupo.appendChild(el("path", { class: "barra barra-ing", fill: "url(#barIng)", d: dI }));

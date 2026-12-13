@@ -3,7 +3,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://ckipjthrubmhvwphkhyf.supabase.co; font-src 'self'; connect-src 'self' https://ckipjthrubmhvwphkhyf.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src https://challenges.cloudflare.com">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self' data: blob: https://ckipjthrubmhvwphkhyf.supabase.co; font-src 'self'; connect-src 'self' https://ckipjthrubmhvwphkhyf.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src https://challenges.cloudflare.com">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0d0d0d">
@@ -36,7 +36,7 @@
     <script src="js/tema.js"></script>
 </head>
 <body data-sesion="cargando" data-vista="finanzas">
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <svg width="0" height="0" class="svg-oculto" aria-hidden="true" focusable="false">
     <defs>
         <clipPath id="ilu-toldo"><rect x="30" y="40" width="180" height="40" rx="10"/></clipPath>
     </defs>
@@ -121,15 +121,15 @@
         <section class="lp-hero" aria-labelledby="tituloPortada">
             <div class="lp-hero-texto">
                 <h1 id="tituloPortada" class="lp-h1" data-aparece>Tu ganancia real, al día.</h1>
-                <p class="lp-lead" data-aparece style="--i:1">Anota ventas y gastos, controla tu almacén y mira lo que de verdad te queda. En tu moneda, desde cualquier dispositivo. 14 días gratis, sin tarjeta.</p>
-                <div class="lp-acciones" data-aparece style="--i:2">
+                <p class="lp-lead" data-aparece data-i="1">Anota ventas y gastos, controla tu almacén y mira lo que de verdad te queda. En tu moneda, desde cualquier dispositivo. 14 días gratis, sin tarjeta.</p>
+                <div class="lp-acciones" data-aparece data-i="2">
                     <button type="button" class="lp-btn" data-cta="crear">Empezar gratis</button>
                     <a class="lp-enlace" href="#como">Ver cómo funciona</a>
                 </div>
             </div>
             <div class="lp-escenario">
                 <span class="lp-disco" aria-hidden="true"></span>
-                <form class="lp-calc" data-ui data-aparece style="--i:3" aria-labelledby="calcTitulo">
+                <form class="lp-calc" data-ui data-aparece data-i="3" aria-labelledby="calcTitulo">
                     <p class="lp-calc-titulo" id="calcTitulo">Prueba con tu día</p>
                     <label class="lp-fila"><span class="lp-punto lp-punto-menta" aria-hidden="true"></span><span class="lp-fila-nombre">Entra</span><span class="lp-prefijo">S/</span><input id="calcIngreso" type="text" inputmode="decimal" maxlength="12" value="1240" autocomplete="off" aria-label="Lo que entra hoy en ventas"></label>
                     <label class="lp-fila"><span class="lp-punto lp-punto-rosa" aria-hidden="true"></span><span class="lp-fila-nombre">Sale</span><span class="lp-prefijo">S/</span><input id="calcGasto" type="text" inputmode="decimal" maxlength="12" value="380" autocomplete="off" aria-label="Lo que sale hoy en gastos"></label>
@@ -144,27 +144,27 @@
                     <h2 id="tituloIncluye" class="lp-h2">Lo que incluye</h2>
                     <p>Finanzas y almacén en una sola cuenta.</p>
                 </div>
-                <article class="lp-teja lp-t-ventas" data-aparece style="--i:1">
+                <article class="lp-teja lp-t-ventas" data-aparece data-i="1">
                     <div class="lp-el lp-el-venta" data-ui aria-hidden="true"><span>Venta falda</span><strong>+S/ 320</strong><span>Tela</span><strong class="lp-neg">−S/ 85</strong></div>
                     <h3>Ventas y gastos</h3>
                     <p>Anota cada movimiento en segundos y ve tu ganancia al instante.</p>
                 </article>
-                <article class="lp-teja lp-t-stock" data-aparece style="--i:2">
+                <article class="lp-teja lp-t-stock" data-aparece data-i="2">
                     <div class="lp-el lp-el-stock" data-ui aria-hidden="true"><span>Quedan 3</span></div>
                     <h3>Almacén</h3>
                     <p>Entradas, salidas y aviso cuando queda poco.</p>
                 </article>
-                <article class="lp-teja lp-t-moneda" data-aparece style="--i:3">
+                <article class="lp-teja lp-t-moneda" data-aparece data-i="3">
                     <div class="lp-el lp-el-moneda" data-ui aria-hidden="true"><span>USD</span></div>
                     <h3>Tu moneda</h3>
                     <p>Soles, dólares, euros y más.</p>
                 </article>
-                <article class="lp-teja lp-t-grafico" data-aparece style="--i:4">
+                <article class="lp-teja lp-t-grafico" data-aparece data-i="4">
                     <div class="lp-el lp-el-barras" data-ui aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
                     <h3>Panel con gráfico</h3>
                     <p>Ingresos y gastos por día, semana o mes.</p>
                 </article>
-                <article class="lp-teja lp-t-csv" data-aparece style="--i:5">
+                <article class="lp-teja lp-t-csv" data-aparece data-i="5">
                     <div class="lp-el lp-el-tecla" data-ui aria-hidden="true"><kbd>CSV</kbd></div>
                     <h3>Exporta</h3>
                     <p>Tus datos, cuando los quieras.</p>
@@ -1194,6 +1194,7 @@
     <script src="js/captcha.js"></script>
     <script src="js/idioma.js"></script>
     <script src="js/nube.js"></script>
+    <script src="js/sesion.js"></script>
     <script src="js/app.js"></script>
     <script src="js/acceso.js"></script>
     <script src="js/almacen.js"></script>
