@@ -39,28 +39,45 @@
     /* Devuelve { tipo, descripcion, importe, moneda } o null si no entendió un monto */
     function interpretar(texto) {
         let t = " " + texto.toLowerCase().replace(/s\/\.?/g, " soles ").replace(/\s+/g, " ") + " ";
+        // "1,500" son mil quinientos (en Perú la coma separa miles)
+        t = t.replace(/\b\d{1,3}(?:,\d{3})+\b/g, (m) => m.replace(/,/g, ""));
+        // "2 soles con 50" → 2.50 soles
+        t = t.replace(/(\d+) (?:nuevos )?soles? con (\d{1,2})(?: c[eé]ntimos\b|(?= cada\b)|(?= $))/g,
+            (m, a, b) => `${a}.${b.padStart(2, "0")} soles`);
         // "2 con 50" → 2.50
         t = t.replace(/(\d+) con (\d{1,2})\b/g, (m, a, b) => `${a}.${b.padStart(2, "0")}`);
         const esGasto = /\b(gast|pagu|pagué|compr|compré|invert)/.test(t);
         const tipo = esGasto ? "gasto" : "ingreso";
-        const moneda = /d[oó]lar/.test(t) ? "USD" : /\beuro/.test(t) ? "EUR" : null;
+        const enSoles = new RegExp(`(?:\\d|\\b(?:${Object.keys(PALABRAS).join("|")})) (?:nuevos )?sol(?:es)?(?![a-záéíóúñü])`);
+        const moneda = /d[oó]lar/.test(t) ? "USD" : /\beuro/.test(t) ? "EUR" : enSoles.test(t) ? "PEN" : null;
         const num = "(\\d+(?:[.,]\\d+)?|" + Object.keys(PALABRAS).join("|") + ")";
 
         let importe = NaN;
         let descripcion = "";
         // cantidad + cosa + a/por + precio  ("3 gaseosas a 2 soles")
-        const unidad = t.match(new RegExp(`\\b${num} ([a-záéíóúñü ]+?) (?:a|por|de) ${num}\\b`));
-        if (unidad && !esGasto) {
+        const unidad = t.match(new RegExp(`\\b${num} ([a-záéíóúñü ]+?) (a|por|de) ${num}\\b`));
+        if (unidad) {
             const cant = aNumero(unidad[1]);
-            const precio = aNumero(unidad[3]);
-            if (cant > 0 && precio > 0) {
-                importe = cant * precio;
+            const precio = aNumero(unidad[4]);
+            const resto = t.slice(unidad.index + unidad[0].length);
+            const cada = /^ (?:(?:nuevos )?(?:soles|sol|d[oó]lares|d[oó]lar|euros?) )?cada\b/.test(resto);
+            // No es "cantidad + cosa" si ya hubo otra cifra antes o si lo contado es dinero ("20 soles en ... a 3")
+            const esCantidad = !/\d/.test(t.slice(0, unidad.index))
+                && !/^(?:nuevos )?(?:soles|sol|d[oó]lares|d[oó]lar|euros?|c[eé]ntimos)\b/.test(unidad[2]);
+            // "de 50 kilos" es una medida, no un precio
+            const esPrecio = unidad[3] !== "de" || cada || /^\s*$|^ (?:nuevos )?(?:soles|sol|d[oó]lares|d[oó]lar|euros?)\b/.test(resto);
+            if (esCantidad && esPrecio && cant > 0 && precio > 0) {
+                // "por 6 soles" ya es el total; "a 2" (o "cada uno") es precio por unidad
+                importe = unidad[3] === "por" && !cada ? precio : cant * precio;
                 descripcion = `${cant} ${unidad[2].trim()}`;
             }
         }
         if (!(importe > 0)) {
             const numeros = [...t.matchAll(/\d+(?:[.,]\d+)?/g)].map((m) => aNumero(m[0]));
-            importe = numeros.length ? numeros[numeros.length - 1] : NaN;
+            // Si alguna cifra va seguida de la moneda, esa es el monto ("20 soles en llevar a 3 niños")
+            const conMoneda = [...t.matchAll(/(\d+(?:[.,]\d+)?) (?:nuevos )?(?:soles|sol|d[oó]lares|d[oó]lar|euros?)(?![a-záéíóúñü])/g)];
+            importe = conMoneda.length ? aNumero(conMoneda[conMoneda.length - 1][1])
+                : numeros.length ? numeros[numeros.length - 1] : NaN;
             const en = t.match(/\b(?:en|de|por|para) ([a-záéíóúñü ]{2,60}?)\s*$/);
             descripcion = en ? en[1] : t;
         }
