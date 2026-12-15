@@ -12,6 +12,9 @@
     let cierres = [];
     let proveedores = [];
     let delDia = { ingresos: 0, gastos: 0 };
+    let diaListo = false;        // true solo si delDia corresponde a la fecha y moneda elegidas
+    let turno = 0;
+    let calculo = Promise.resolve();
 
     const dos = (n) => String(n).padStart(2, "0");
     function hoyLocal() {
@@ -88,22 +91,36 @@
         if (lista.includes(previa)) sel.value = previa;
     }
 
-    async function calcularDia() {
+    function calcularDia() {
+        calculo = leerDia();
+        return calculo;
+    }
+
+    async function leerDia() {
+        const mio = ++turno;
         const fecha = $("cierreFecha").value;
         const codigo = $("cierreMoneda").value || "PEN";
+        const suma = { ingresos: 0, gastos: 0 };
+        let listo = false;
         delDia = { ingresos: 0, gastos: 0 };
+        diaListo = false;
         if (/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
             try {
                 const ops = await window.Nube.listarOperaciones();
                 for (const o of ops) {
                     if (o.fecha !== fecha || o.moneda !== codigo) continue;
-                    if (o.tipo === "ingreso") delDia.ingresos += Number(o.importe) || 0;
-                    else if (o.tipo === "gasto") delDia.gastos += Number(o.importe) || 0;
+                    if (o.tipo === "ingreso") suma.ingresos += Number(o.importe) || 0;
+                    else if (o.tipo === "gasto") suma.gastos += Number(o.importe) || 0;
                 }
-            } catch (e) { /* se muestra con ceros */ }
+                listo = true;
+            } catch (e) { /* se muestra con ceros, pero no se puede guardar */ }
         }
-        delDia.ingresos = Math.round(delDia.ingresos * 100) / 100;
-        delDia.gastos = Math.round(delDia.gastos * 100) / 100;
+        if (mio !== turno) return; // llegó tarde: ya se eligió otra fecha o moneda
+        if (listo) {
+            delDia.ingresos = Math.round(suma.ingresos * 100) / 100;
+            delDia.gastos = Math.round(suma.gastos * 100) / 100;
+        }
+        diaListo = listo;
         pintarCalculo();
     }
 
@@ -181,6 +198,12 @@
 
     $("formCierre").addEventListener("submit", async (e) => {
         e.preventDefault();
+        const enviar = e.submitter || $("formCierre").querySelector("button[type=submit]");
+        enviar.disabled = true;
+        /* Las ventas del día tienen que estar leídas antes de guardar */
+        if (!diaListo) calcularDia();
+        let ultimo;
+        do { ultimo = calculo; await ultimo; } while (ultimo !== calculo);
         const datos = {
             fecha: $("cierreFecha").value,
             moneda: $("cierreMoneda").value || "PEN",
@@ -195,10 +218,14 @@
             || !(datos.inicial >= 0) || !(datos.contado >= 0) || !(datos.otros_medios >= 0)
             || datos.inicial > 1e8 || datos.contado > 1e8 || datos.otros_medios > 1e8) {
             decir("mensajeCierre", "Revisa los datos: un día que no sea futuro y montos de 0 o más.", "error");
+            enviar.disabled = false;
             return;
         }
-        const boton = e.submitter || $("formCierre").querySelector("button[type=submit]");
-        boton.disabled = true;
+        if (!diaListo) {
+            decir("mensajeCierre", "No se pudo cargar todo. Revisa tu conexión e inténtalo de nuevo.", "error");
+            enviar.disabled = false;
+            return;
+        }
         try {
             await window.Nube.guardarCierre(datos);
             cierres = await window.Nube.listarCierres();
@@ -207,7 +234,7 @@
         } catch (err) {
             decir("mensajeCierre", err.message, "error");
         } finally {
-            boton.disabled = false;
+            enviar.disabled = false;
         }
     });
 
