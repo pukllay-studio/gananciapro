@@ -94,7 +94,7 @@
         delDia = { ingresos: 0, gastos: 0 };
         if (/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
             try {
-                const ops = await window.Nube.listarOperaciones();
+                const ops = await window.Nube.listarOperaciones({ fecha, moneda: codigo });
                 for (const o of ops) {
                     if (o.fecha !== fecha || o.moneda !== codigo) continue;
                     if (o.tipo === "ingreso") delDia.ingresos += Number(o.importe) || 0;
@@ -177,7 +177,6 @@
         if (e.target.id === "cierreFecha" || e.target.id === "cierreMoneda") calcularDia();
         else pintarCalculo();
     });
-    $("cierreMoneda").addEventListener("change", calcularDia);
 
     $("formCierre").addEventListener("submit", async (e) => {
         e.preventDefault();

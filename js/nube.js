@@ -340,15 +340,17 @@
         },
 
         /* ----- Operaciones (cada cliente solo ve las suyas: RLS) ----- */
-        async listarOperaciones() {
+        async listarOperaciones(filtro) {
             const todas = [];
             await detectarCategorias();
 
             for (let desde = 0; ; desde += TAMANO_PAGINA) {
+                let consulta = cliente.from("operaciones").select(columnasOp());
+                /* filtro opcional { fecha, moneda }: el cierre de caja solo necesita un día */
+                if (filtro) consulta = consulta.eq("fecha", filtro.fecha).eq("moneda", filtro.moneda);
+
                 const { data } = comprobar(
-                    await cliente
-                        .from("operaciones")
-                        .select(columnasOp())
+                    await consulta
                         .order("fecha", { ascending: true })
                         .order("creado_en", { ascending: true })
                         .order("id", { ascending: true }) /* desempate: una importación CSV comparte creado_en */
